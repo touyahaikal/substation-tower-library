@@ -7223,7 +7223,7 @@
       "genres": [
         "Action"
       ],
-      "pages": 0,
+      "pages": 192,
       "format": "Paper",
       "audioMinutes": 0,
       "narrator": "",
@@ -7237,13 +7237,13 @@
       "language": "Japanese",
       "edition": "Manga",
       "notesText": "",
-      "yearReleased": "",
-      "yearBought": 2026,
+      "yearReleased": 2024,
+      "yearBought": 2024,
       "yearStarted": "",
       "yearFinished": "",
       "hidden": false,
       "volume": 18,
-      "volumeLabel": "",
+      "volumeLabel": "Yamato Endo & Haruka Sakura",
       "isSeriesCover": false,
       "authors": [
         "Nii Satoru"
@@ -7281,9 +7281,9 @@
       "contentWarnings": [],
       "spice": 0,
       "tears": 0,
-      "publisher": "",
+      "publisher": "Kodansha",
       "currency": "MYR",
-      "price": 0,
+      "price": 29.4,
       "favorite": false,
       "quotes": [],
       "notes": [],
