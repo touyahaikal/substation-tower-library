@@ -1095,7 +1095,7 @@
     {
       "id": "6iz7wnx9wgc6",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -1122,7 +1122,9 @@
       "volume": 29,
       "volumeLabel": "Rei Hidaka",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
