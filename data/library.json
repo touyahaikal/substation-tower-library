@@ -4,7 +4,7 @@
     {
       "id": "r14d2oi9qso6",
       "title": "NARUTO",
-      "author": "",
+      "author": "Akira Higashiyama, Masashi Kishimoto",
       "summary": "",
       "genres": [],
       "pages": 226,
@@ -29,7 +29,10 @@
       "volume": 1,
       "volumeLabel": "Kakashi Hiden: Lightning in the Icy Sky",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Akira Higashiyama",
+        "Masashi Kishimoto"
+      ],
       "numbering": "subtitle",
       "subtitle": "Kakashi Hiden: Lightning in the Icy Sky",
       "companionName": "",
