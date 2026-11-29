@@ -1016,7 +1016,7 @@
     {
       "id": "l8yuyebfwgc6",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -1043,7 +1043,9 @@
       "volume": 28,
       "volumeLabel": "Togo Momoragi & Shukyo Momotachi & Natsuki Tosui & Haru Tojo",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
