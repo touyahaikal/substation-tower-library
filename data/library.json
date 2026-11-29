@@ -542,7 +542,7 @@
     {
       "id": "l8q7ypc7wgc5",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -569,7 +569,9 @@
       "volume": 22,
       "volumeLabel": "Juji Yusurube & Jin Kougasaki",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
