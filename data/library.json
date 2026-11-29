@@ -1174,7 +1174,7 @@
     {
       "id": "hmvein7bwgc6",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -1201,7 +1201,9 @@
       "volume": 30,
       "volumeLabel": "Shiki Ichinose",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
@@ -1251,7 +1253,7 @@
     {
       "id": "41tnqstjwgc6",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -1278,7 +1280,9 @@
       "volume": 31,
       "volumeLabel": "Togo Momoragi & Shiki Ichinose",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
