@@ -79,7 +79,7 @@
     {
       "id": "8dg6ude3qso6",
       "title": "NARUTO",
-      "author": "",
+      "author": "Takashi Yano, Masashi Kishimoto",
       "summary": "",
       "genres": [],
       "pages": 226,
@@ -104,7 +104,10 @@
       "volume": 2,
       "volumeLabel": "Shikamaru Hiden: A Cloud Drifting in Silent Darkness",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Takashi Yano",
+        "Masashi Kishimoto"
+      ],
       "numbering": "subtitle",
       "subtitle": "Shikamaru Hiden: A Cloud Drifting in Silent Darkness",
       "companionName": "",
