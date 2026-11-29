@@ -463,7 +463,7 @@
     {
       "id": "fyadlp72wgc5",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -490,7 +490,9 @@
       "volume": 21,
       "volumeLabel": "Shion Kuchimori & Taiga Nagiri",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
