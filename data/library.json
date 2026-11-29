@@ -162,7 +162,9 @@
       "title": "NARUTO",
       "author": "Tomohito Osaki, Masashi Kishimoto",
       "summary": "",
-      "genres": [],
+      "genres": [
+        "Action"
+      ],
       "pages": 250,
       "format": "Paper",
       "audioMinutes": 0,
