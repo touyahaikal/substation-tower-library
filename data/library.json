@@ -84,7 +84,9 @@
       "title": "NARUTO",
       "author": "Takashi Yano, Masashi Kishimoto",
       "summary": "",
-      "genres": [],
+      "genres": [
+        "Action"
+      ],
       "pages": 226,
       "format": "Paper",
       "audioMinutes": 0,
