@@ -779,7 +779,7 @@
     {
       "id": "odm8rp9vwgc5",
       "title": "Tougen Anki",
-      "author": "",
+      "author": "Yura Urushibara",
       "summary": "",
       "genres": [
         "Action"
@@ -806,7 +806,9 @@
       "volume": 25,
       "volumeLabel": "Hayate Momoido & Jin Kougasaki",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Yura Urushibara"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
