@@ -7464,7 +7464,7 @@
       "genres": [
         "Action"
       ],
-      "pages": 0,
+      "pages": 192,
       "format": "Paper",
       "audioMinutes": 0,
       "narrator": "",
@@ -7478,13 +7478,13 @@
       "language": "Japanese",
       "edition": "Manga",
       "notesText": "",
-      "yearReleased": "",
+      "yearReleased": 2025,
       "yearBought": 2026,
       "yearStarted": "",
       "yearFinished": "",
       "hidden": false,
       "volume": 22,
-      "volumeLabel": "",
+      "volumeLabel": "Haruka Sakura & Akihiko Nirei & Hayato Suo & Mitsuki Kiryu & Taiga Tsugeura & Kyotaro Sugishita",
       "isSeriesCover": false,
       "authors": [
         "Nii Satoru"
@@ -7522,9 +7522,9 @@
       "contentWarnings": [],
       "spice": 0,
       "tears": 0,
-      "publisher": "",
+      "publisher": "Kodansha",
       "currency": "MYR",
-      "price": 0,
+      "price": 29.4,
       "favorite": false,
       "quotes": [],
       "notes": [],
