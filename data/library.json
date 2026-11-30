@@ -15705,7 +15705,7 @@
       "hidden": false,
       "volume": 65,
       "volumeLabel": "Hashirama and Madara",
-      "isSeriesCover": true,
+      "isSeriesCover": false,
       "authors": [
         "Masashi Kishimoto"
       ],
@@ -16325,7 +16325,7 @@
       "cover": {
         "color": "#7C6F64",
         "style": "solid",
-        "url": ""
+        "url": "./covers/naruto-1796008659946.png"
       },
       "language": "Japanese",
       "edition": "Manga",
@@ -16337,7 +16337,7 @@
       "hidden": false,
       "volume": 1,
       "volumeLabel": "",
-      "isSeriesCover": false,
+      "isSeriesCover": true,
       "authors": [
         "Masashi Kishimoto"
       ],
