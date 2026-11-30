@@ -16486,7 +16486,8 @@
     "visitorPublicEnabled": true,
     "pixelIcon": "heart",
     "defaultLanguage": "English",
-    "tags": null
+    "tags": null,
+    "cleanCovers": false
   },
   "badgesSeen": [],
   "tournament": null
