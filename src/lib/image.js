@@ -13,13 +13,16 @@ export function compressImage(file, { maxSize = 500, quality = 0.85 } = {}) {
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext('2d')
-      ctx.fillStyle = '#fff' // JPEG has no alpha
-      ctx.fillRect(0, 0, w, h)
+      // keep the original format: PNG stays PNG (with transparency), JPEG stays JPEG, WebP stays WebP; GIF becomes PNG
+      const type = ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? file.type : file.type === 'image/gif' ? 'image/png' : 'image/jpeg'
+      if (type === 'image/jpeg') {
+        ctx.fillStyle = '#fff' // JPEG has no alpha
+        ctx.fillRect(0, 0, w, h)
+      }
       ctx.drawImage(img, 0, 0, w, h)
       URL.revokeObjectURL(url)
-      // WebP where supported, JPEG otherwise
-      let out = canvas.toDataURL('image/webp', quality)
-      if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality)
+      let out = canvas.toDataURL(type, quality)
+      if (!out.startsWith('data:' + type)) out = canvas.toDataURL('image/jpeg', quality) // browser can't encode that type
       resolve(out)
     }
     img.onerror = () => {
