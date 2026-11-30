@@ -9545,7 +9545,7 @@
       "hidden": false,
       "volume": 27,
       "volumeLabel": "Hayato Suo & Akihiko Nirei",
-      "isSeriesCover": true,
+      "isSeriesCover": false,
       "authors": [
         "Nii Satoru"
       ],
@@ -9624,7 +9624,7 @@
       "hidden": false,
       "volume": 1,
       "volumeLabel": "Haruka Sakura",
-      "isSeriesCover": false,
+      "isSeriesCover": true,
       "authors": [
         "Nii Satoru"
       ],
