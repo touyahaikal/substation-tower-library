@@ -10,12 +10,13 @@ import {
 import { titleKey } from '../lib/groups.js'
 import { CURRENCIES } from '../lib/currency.js'
 import { compressImage } from '../lib/image.js'
+import { isEmbedded } from '../lib/covers.js'
 
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
 const parseGenres = (t) => [...new Set(t.split(',').map((x) => x.trim()).filter(Boolean))]
 
 export default function AddBookModal({ initial, defaults, onClose }) {
-  const { actions, settings, books, flash } = useStore()
+  const { actions, settings, books, flash, admin } = useStore()
   const editing = !!initial
   const [b, setB] = useState(() => ({ ...blankBook(), currency: settings.primaryCurrency, language: settings.defaultLanguage || 'English', ...(initial || {}), ...(defaults || {}) }))
   const [tab, setTab] = useState('general')
@@ -79,7 +80,7 @@ export default function AddBookModal({ initial, defaults, onClose }) {
     try {
       const url = await compressImage(f)
       setCover({ url })
-      flash(`Cover resized and compressed (${Math.round(url.length / 1024)} KB)`, 'success')
+      flash(admin ? `Cover resized (${Math.round(url.length / 1024)} KB). It is uploaded to your repo when you save.` : `Cover resized (${Math.round(url.length / 1024)} KB)`, 'success')
     } catch (err) {
       flash(err.message || 'Could not use that image', 'error')
     }
@@ -93,7 +94,7 @@ export default function AddBookModal({ initial, defaults, onClose }) {
     mood: !!(b.review.rating || b.review.text || b.moods.length || (b.tropes || []).length || (b.contentWarnings || []).length || Number(b.price)),
   }
 
-  const save = () => {
+  const save = async () => {
     if (busy) return
     if (!b.title.trim()) {
       setTab('general')
@@ -109,11 +110,22 @@ export default function AddBookModal({ initial, defaults, onClose }) {
     }
     setBusy(true)
     try {
+      // Admin: a freshly chosen image goes into public/covers/ and only its short path is saved
+      let coverUrl = b.cover.url
+      if (isEmbedded(coverUrl) && admin) {
+        try {
+          flash('Uploading cover to GitHub…')
+          coverUrl = await actions.uploadCover(coverUrl, { title: b.title })
+        } catch (err) {
+          flash(`Cover upload failed (${err.message}). Saved with the image embedded for now; use Preferences → GitHub Sync → Migrate to retry.`, 'error')
+        }
+      }
       const pendingAuthors = splitAuthors(authorText)
       const finalAuthors = [...authors]
       pendingAuthors.forEach((a) => { if (!finalAuthors.some((x) => x.toLowerCase() === a.toLowerCase())) finalAuthors.push(a) })
       let clean = {
         ...b,
+        cover: { ...b.cover, url: coverUrl },
         title: b.title.trim(), authors: finalAuthors, author: finalAuthors.join(', '), genres,
         format: formatFromEdition(b.edition || 'Paperback'), edition: (b.edition || '').trim() || 'Paperback',
         language: (b.language || '').trim() || 'English',
@@ -177,7 +189,8 @@ export default function AddBookModal({ initial, defaults, onClose }) {
               <button type="button" className="btn btn-primary w-full text-xs" onClick={useUrl}>Use this image</button>
             </div>
           )}
-          {b.cover.url && b.cover.url.startsWith('data:') && <div className="text-[11px] text-muted">Uploaded · {Math.round(b.cover.url.length / 1024)} KB (auto-shrunk)</div>}
+          {isEmbedded(b.cover.url) && <div className="text-[11px] text-muted">{admin ? 'Ready to upload' : 'Guest preview'} · {Math.round(b.cover.url.length / 1024)} KB (auto-shrunk)</div>}
+          {b.cover.url && b.cover.url.startsWith('./covers/') && <div className="text-[11px] text-muted">Stored in your repo ({b.cover.url})</div>}
           {b.cover.url && <button type="button" className="btn btn-ghost w-full text-xs" onClick={() => setCover({ url: '' })}><X size={12} /> Remove image</button>}
           {!b.cover.url && (
             <>

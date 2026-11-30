@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { X, Star } from 'lucide-react'
 import { progressOf, volumeText } from '../lib/utils.js'
+import { coverSources, isRepoCover, markPagesMiss } from '../lib/covers.js'
 
 export function Modal({ title, onClose, children, wide, footer }) {
   useEffect(() => {
@@ -42,6 +43,10 @@ export function Cover({ book, size = 'md', className = '', onClick }) {
   const { cls, natural } = coverAspect(book)
   const [seen, setSeen] = useState({ url: '', r: 0 }) // natural ratio of the loaded image, tied to its url
   const ratio = seen.url === c.url ? seen.r : null
+  // which source of this cover to show: Pages path, then raw GitHub, then in-session preview; none left -> generated cover
+  const [bad, setBad] = useState({ url: '', list: [] }) // sources of this url that failed to load
+  const failed = bad.url === c.url ? bad.list : []
+  const src = coverSources(c.url).find((x) => !failed.includes(x))
   const pattern = {
     solid: 'none',
     stripes: 'repeating-linear-gradient(0deg, rgb(255 255 255 / .12) 0 6px, transparent 6px 14px)',
@@ -50,7 +55,7 @@ export function Cover({ book, size = 'md', className = '', onClick }) {
     frame: 'linear-gradient(transparent, transparent)',
   }[c.style || 'solid']
   const showText = size !== 'xs'
-  const hasImg = !!c.url
+  const hasImg = !!c.url && !!src
   return (
     <div
       onClick={onClick}
@@ -63,7 +68,8 @@ export function Cover({ book, size = 'md', className = '', onClick }) {
       data-cover-aspect={hasImg && natural && ratio ? 'natural' : cls}
     >
       {hasImg && (
-        <img src={c.url} alt={book.title} draggable={false} className="object-contain w-full h-full block"
+        <img src={src} alt={book.title} draggable={false} className="object-contain w-full h-full block"
+          onError={() => { if (isRepoCover(c.url) && src === c.url) markPagesMiss(c.url); setBad({ url: c.url, list: [...failed, src] }) }}
           onLoad={(e) => e.currentTarget.naturalHeight && setSeen({ url: c.url, r: e.currentTarget.naturalWidth / e.currentTarget.naturalHeight })} />
       )}
       {!hasImg && showText && (

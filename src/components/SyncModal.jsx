@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { Github, LogOut, RefreshCw, Save, ExternalLink, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { Github, LogOut, RefreshCw, Save, ExternalLink, CheckCircle2, AlertTriangle, ImageUp } from 'lucide-react'
 import { Modal, Field } from './ui.jsx'
 import { useStore } from '../lib/store.jsx'
+import { isEmbedded } from '../lib/covers.js'
 
 const guessOwner = () => {
   const m = window.location.hostname.match(/^([^.]+)\.github\.io$/)
@@ -10,7 +11,9 @@ const guessOwner = () => {
 const guessRepo = () => (guessOwner() ? window.location.pathname.split('/')[1] || '' : '')
 
 export function SyncPanel({ onDone }) {
-  const { admin, login, logout, save, reload, syncState, syncError, readOnly, flash, settings, actions } = useStore()
+  const { admin, login, logout, save, reload, syncState, syncError, readOnly, flash, settings, actions, books } = useStore()
+  const [migrating, setMigrating] = useState(false)
+  const embeddedCount = books.filter((b) => isEmbedded((b.cover || {}).url)).length
   const [token, setToken] = useState('')
   const [owner, setOwner] = useState(guessOwner)
   const [repo, setRepo] = useState(guessRepo)
@@ -80,6 +83,18 @@ export function SyncPanel({ onDone }) {
             <span className="block text-xs text-muted">Visitors load <span className="font-mono">{admin.path}</span> straight from your public repository. Switch off to hide it.</span>
           </span>
         </label>
+        <div className="border-t border-dashed border-line pt-3 mb-4 space-y-2" data-covers-panel>
+          <div className="text-[11px] font-semibold tracking-wider text-muted">COVER IMAGES</div>
+          <p className="text-xs text-muted">Covers are saved as image files in <span className="font-mono">public/covers/</span> (commits marked <span className="font-mono">[skip ci]</span>), and the library file keeps only <span className="font-mono">./covers/name.webp</span>.</p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button className="btn" disabled={migrating} onClick={async () => { setMigrating(true); try { await actions.migrateCovers() } finally { setMigrating(false) } }}><ImageUp size={14} /> {migrating ? 'Migrating…' : 'Migrate Embedded Covers to Repo Folder'}</button>
+            <span className="text-xs text-muted font-mono">{embeddedCount} embedded</span>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input className="mt-1" type="checkbox" checked={settings.cleanCovers !== false} onChange={(e) => actions.setSettings({ cleanCovers: e.target.checked })} />
+            <span>Delete a cover file from the repo when its book is deleted or its cover is replaced<span className="block text-xs text-muted">Checked 20 seconds later, so Undo still works.</span></span>
+          </label>
+        </div>
         <button className="btn" onClick={async () => { if (await logout()) onDone && onDone() }}><LogOut size={14} /> Log out / clear token</button>
       </div>
     )

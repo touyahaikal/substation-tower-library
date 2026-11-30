@@ -12,6 +12,14 @@ const fetch = async (...a) => {
   }
 }
 
+// Every commit goes through one queue: parallel PUT/DELETE calls on the same branch can fail with 409
+let chain = Promise.resolve()
+export const serial = (fn) => {
+  const run = chain.then(fn, fn)
+  chain = run.catch(() => {})
+  return run
+}
+
 const headers = (token) => ({
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2022-11-28',
@@ -71,7 +79,8 @@ export async function readFile(c) {
 }
 
 // PUT /repos/{owner}/{repo}/contents/{path} — create or update; returns the new file sha
-export async function writeFile(c, data, sha) {
+export const writeFile = (c, data, sha) => serial(() => writeFileNow(c, data, sha))
+async function writeFileNow(c, data, sha) {
   const res = await fetch(fileUrl(c), {
     method: 'PUT',
     headers: { ...headers(c.token), 'Content-Type': 'application/json' },
@@ -110,3 +119,49 @@ export async function readUrl(url) {
   if (!r.ok) throw new Error(`Could not load ${url}`)
   return r.json()
 }
+
+// ---------- cover image files (public/covers/…) ----------
+export const COVER_DIR = 'public/covers'
+export const COVER_MESSAGE = 'chore: add book cover [skip ci]'
+export const COVER_DELETE_MESSAGE = 'chore: remove unused book cover [skip ci]'
+const pathUrl = (c, path) => `${API}/repos/${c.owner}/${c.repo}/contents/${encPath(path)}`
+
+// sha of an existing file at `path`, or null when it doesn't exist
+export async function fileSha(c, path) {
+  const res = await fetch(`${pathUrl(c, path)}?ref=${encodeURIComponent(c.branch)}`, { headers: headers(c.token), cache: 'no-store' })
+  if (res.status === 404) return null
+  if (!res.ok) await fail(res, 'Could not check ' + path)
+  const j = await res.json()
+  return Array.isArray(j) ? null : j.sha
+}
+
+// PUT a binary file (base64 content). If the path already exists its sha is fetched first, so replacing works.
+export const putBinary = (c, path, base64, message = COVER_MESSAGE) =>
+  serial(async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const sha = await fileSha(c, path)
+      const res = await fetch(pathUrl(c, path), {
+        method: 'PUT',
+        headers: { ...headers(c.token), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, content: base64, branch: c.branch, ...(sha ? { sha } : {}) }),
+      })
+      if ((res.status === 409 || res.status === 422) && attempt === 0) continue // sha went stale: look it up again
+      if (res.status === 403 || res.status === 404) await fail(res, 'GitHub refused the image upload (token needs “Contents: Read and write”)')
+      if (!res.ok) await fail(res, 'Image upload failed')
+      return (await res.json()).content.sha
+    }
+  })
+
+// DELETE a file (no-op when it is already gone)
+export const deleteFile = (c, path, message = COVER_DELETE_MESSAGE) =>
+  serial(async () => {
+    const sha = await fileSha(c, path)
+    if (!sha) return false
+    const res = await fetch(pathUrl(c, path), {
+      method: 'DELETE',
+      headers: { ...headers(c.token), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, sha, branch: c.branch }),
+    })
+    if (!res.ok && res.status !== 404) await fail(res, 'Could not delete ' + path)
+    return true
+  })

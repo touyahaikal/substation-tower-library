@@ -1,6 +1,6 @@
 // Shrink an uploaded image on a <canvas> so the base64 string stays small enough to commit to library.json.
 // Scales proportionally (same width:height as the original, longest side <= maxSize): never cropped, never stretched.
-export function compressImage(file, { maxSize = 450, quality = 0.82 } = {}) {
+export function compressImage(file, { maxSize = 500, quality = 0.85 } = {}) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose an image file'))
     const url = URL.createObjectURL(file)
@@ -28,4 +28,13 @@ export function compressImage(file, { maxSize = 450, quality = 0.82 } = {}) {
     }
     img.src = url
   })
+}
+
+// "data:image/webp;base64,AAAA" -> { mime, ext, base64 }
+export function parseDataUrl(u) {
+  const m = /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/is.exec(u || '')
+  if (!m) return null
+  const mime = m[1].toLowerCase()
+  const ext = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif' }[mime] || 'img'
+  return { mime, ext, base64: m[2] }
 }

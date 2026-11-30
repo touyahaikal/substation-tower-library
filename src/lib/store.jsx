@@ -5,6 +5,8 @@ import { uid, todayStr, blankBook, migrateBook, syncYears, SCHEMA_VERSION, unitT
 import { titleKey } from './groups.js'
 import { resolveMode, APPEARANCE_KEYS } from './themes.js'
 import * as gh from './github.js'
+import { parseDataUrl } from './image.js'
+import { isEmbedded, isRepoCover, slugify, repoPathOf, setRepoInfo, rememberPreview, REL_PREFIX } from './covers.js'
 
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
@@ -128,6 +130,9 @@ export function StoreProvider({ children }) {
     mq.addEventListener?.('change', apply)
     return () => mq.removeEventListener?.('change', apply)
   }, [data.settings.theme, data.settings.mode, data.settings.pattern, data.settings.patternDensity, data.settings.patternIntensity, data.settings.spacing, data.settings.textSize])
+
+  const migratingRef = useRef(false)
+  const autoMigRef = useRef(false)
 
   // ----- Sync: one JSON file in your repo, via the GitHub Contents API -----
   const shaRef = useRef(null)
@@ -327,6 +332,7 @@ export function StoreProvider({ children }) {
           const remote = c.url ? await gh.readUrl(c.url) : await gh.readPublic(c)
           if (dead || !remote || !Array.isArray(remote.books)) continue
           if (remote.settings && remote.settings.visitorPublicEnabled === false) return // owner chose to keep it private
+          if (c.owner) setRepoInfo(c)
           applyRemote(remote)
           setReadOnly(true)
           return
@@ -372,6 +378,20 @@ export function StoreProvider({ children }) {
   )
 
   // ----- Actions -----
+  // Delete cover files nobody uses any more. Waits 20 s and re-checks, so Ctrl+Z (undo) still finds the file.
+  const cleanupCovers = (urls) => {
+    const a = adminRef.current
+    if (!a || dataRef.current.settings.cleanCovers === false) return
+    const cand = [...new Set(urls.filter(isRepoCover))]
+    if (!cand.length) return
+    setTimeout(async () => {
+      const used = new Set(dataRef.current.books.map((b) => (b.cover || {}).url))
+      for (const rel of cand) {
+        if (used.has(rel)) continue
+        try { await gh.deleteFile(a, repoPathOf(rel)) } catch {}
+      }
+    }, 20000)
+  }
   const actions = useMemo(() => {
     const patchBook = (id, patch) => mutate((d) => ({ ...d, books: d.books.map((b) => (b.id === id ? { ...b, ...(typeof patch === 'function' ? patch(b) : patch) } : b)) }))
     const logPages = (d, bookId, pages, date = todayStr()) => {
@@ -385,8 +405,72 @@ export function StoreProvider({ children }) {
     return {
       addBook: (book) => mutate((d) => ({ ...d, books: dedupeIds([syncYears({ ...blankBook(), ...book }), ...d.books]).books })),
       addBooks: (list) => mutate((d) => ({ ...d, books: dedupeIds([...list.map((b) => syncYears({ ...blankBook(), ...b })), ...d.books]).books })),
-      updateBook: patchBook,
-      deleteBooks: (ids) => mutate((d) => ({ ...d, books: d.books.filter((b) => !ids.includes(b.id)) })),
+      updateBook: (id, patch) => {
+        const old = dataRef.current.books.find((b) => b.id === id)
+        const ok = patchBook(id, patch)
+        // replacing a cover: the old file in public/covers/ may now be orphaned
+        if (ok && old && patch && typeof patch === 'object' && patch.cover && patch.cover.url !== (old.cover || {}).url) cleanupCovers([(old.cover || {}).url])
+        return ok
+      },
+      deleteBooks: (ids) => {
+        const urls = dataRef.current.books.filter((b) => ids.includes(b.id)).map((b) => (b.cover || {}).url)
+        const ok = mutate((d) => ({ ...d, books: d.books.filter((b) => !ids.includes(b.id)) }))
+        if (ok) cleanupCovers(urls)
+        return ok
+      },
+      // Admin: put a (already compressed) image into public/covers/ and return the short ./covers/… path.
+      // Guest: nothing can be committed, so the data URL is kept for this session only.
+      uploadCover: async (dataUrl, { title = '' } = {}) => {
+        const a = adminRef.current
+        const parsed = parseDataUrl(dataUrl)
+        if (!a || !parsed) return dataUrl
+        const name = `${slugify(title)}-${Date.now()}.${parsed.ext}`
+        await gh.putBinary(a, `public/covers/${name}`, parsed.base64)
+        const rel = REL_PREFIX + name
+        rememberPreview(rel, dataUrl)
+        return rel
+      },
+      // Move every embedded (data:image/…) cover into public/covers/ and rewrite its url to ./covers/…
+      migrateCovers: async ({ auto = false } = {}) => {
+        const a = adminRef.current
+        if (!a) { flash('Log in as Admin to migrate covers', 'error'); return null }
+        if (migratingRef.current) return null
+        const todo = dataRef.current.books.filter((b) => isEmbedded((b.cover || {}).url))
+        if (!todo.length) { if (!auto) flash('No embedded covers found, nothing to migrate', 'success'); return { done: 0, total: 0 } }
+        migratingRef.current = true
+        const byData = new Map() // identical images share one file
+        const results = new Map()
+        let done = 0, failed = 0, lastErr = ''
+        try {
+          for (const b of todo) {
+            const from = b.cover.url
+            try {
+              let rel = byData.get(from)
+              if (!rel) {
+                const parsed = parseDataUrl(from)
+                if (!parsed) throw new Error('unreadable image')
+                const name = `${slugify(b.title)}-${b.id}.${parsed.ext}`
+                await gh.putBinary(a, `public/covers/${name}`, parsed.base64)
+                rel = REL_PREFIX + name
+                rememberPreview(rel, from)
+                byData.set(from, rel)
+              }
+              results.set(b.id, { from, rel })
+              done++
+            } catch (e) {
+              failed++
+              lastErr = e.message || String(e)
+            }
+            flash(`Migrating covers… ${done + failed} of ${todo.length}`)
+          }
+          // only rewrite entries whose cover is still the image we uploaded (it may have been edited meanwhile)
+          if (results.size) mutate((d) => ({ ...d, books: d.books.map((b) => { const x = results.get(b.id); return x && b.cover && b.cover.url === x.from ? { ...b, cover: { ...b.cover, url: x.rel } } : b }) }))
+          flash(failed ? `Migrated ${done} of ${todo.length} covers (${failed} failed: ${lastErr})` : `Migrated ${done} of ${todo.length} covers to public/covers/`, failed ? 'error' : 'success')
+        } finally {
+          migratingRef.current = false
+        }
+        return { done, total: todo.length, failed }
+      },
       setHidden: (ids, hidden) => mutate((d) => ({ ...d, books: d.books.map((b) => (ids.includes(b.id) ? { ...b, hidden } : b)) })),
       setStatus: (id, status, extra = {}) => patchBook(id, (b) => statusPatch(b, status, extra)),
       // one commit for many entries (e.g. Volumes 1-25 -> Finished)
@@ -493,6 +577,17 @@ export function StoreProvider({ children }) {
     }
     // eslint-disable-next-line
   }, [mutate])
+
+  // where covers can be fetched from when ./covers/… isn't on the Pages site yet
+  useEffect(() => { if (admin) setRepoInfo(admin) }, [admin])
+  // When an admin is logged in and the file has loaded, move any embedded covers into public/covers/ once per session
+  useEffect(() => {
+    if (!admin) { autoMigRef.current = false; return }
+    if (syncState !== 'synced' || autoMigRef.current || readOnly) return
+    autoMigRef.current = true
+    if (dataRef.current.books.some((b) => isEmbedded((b.cover || {}).url))) actions.migrateCovers({ auto: true })
+    // eslint-disable-next-line
+  }, [admin, syncState])
 
   const value = {
     ...data,

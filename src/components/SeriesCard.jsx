@@ -98,7 +98,7 @@ export function useVolumeGenerator() {
 
 // ---------- Quick-update drawer for one volume ----------
 export function VolumeDrawer({ id, onClose }) {
-  const { books, actions, flash } = useStore()
+  const { books, actions, flash, admin } = useStore()
   const { openBook, setBookModal } = useNav()
   const fileRef = useRef(null)
   const b = books.find((x) => x.id === id)
@@ -109,7 +109,9 @@ export function VolumeDrawer({ id, onClose }) {
     e.target.value = ''
     if (!f) return
     try {
-      upd({ cover: { ...b.cover, url: await compressImage(f) } })
+      const small = await compressImage(f)
+      if (admin) flash('Uploading cover to GitHub…')
+      upd({ cover: { ...b.cover, url: await actions.uploadCover(small, { title: b.title }) } })
       flash('Cover updated', 'success')
     } catch (err) {
       flash(err.message, 'error')
