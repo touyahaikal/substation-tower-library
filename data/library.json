@@ -16793,7 +16793,7 @@
     "spacing": "roomy",
     "textSize": "normal",
     "shelfDecor": "off",
-    "mode": "light",
+    "mode": "dark",
     "goalBooks": 24,
     "goalPages": 8000,
     "primaryCurrency": "MYR",
