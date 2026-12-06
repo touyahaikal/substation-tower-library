@@ -16824,5 +16824,15 @@
     "cleanCovers": true
   },
   "badgesSeen": [],
-  "tournament": null
+  "tournament": {
+    "round": 1,
+    "pool": [
+      "cn4jczb0z6fl",
+      "4kno4398wwhr",
+      "ihag66tg0dre"
+    ],
+    "winners": [],
+    "i": 0,
+    "champion": null
+  }
 }
