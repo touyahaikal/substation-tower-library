@@ -25,15 +25,18 @@
       "language": "Japanese",
       "edition": "Manga",
       "notesText": "",
-      "yearReleased": "",
+      "yearReleased": 2019,
       "yearBought": "",
       "yearStarted": "",
       "yearFinished": 2026,
       "hidden": false,
       "volume": 3,
-      "volumeLabel": "",
+      "volumeLabel": "ネットの外の人達",
       "isSeriesCover": false,
-      "authors": [],
+      "authors": [
+        "Tomohide Hirao",
+        "Mizuki Yoda"
+      ],
       "numbering": "volume",
       "subtitle": "",
       "companionName": "",
@@ -45,14 +48,14 @@
       "priority": "Want to Read",
       "startDate": "",
       "finishDate": "2026-12-06",
-      "readWhere": "Owned",
+      "readWhere": "Online",
       "sourceNote": "",
       "returnDate": "",
       "series": "",
       "seriesNumber": 0,
       "seriesTotal": 0,
       "review": {
-        "rating": 0,
+        "rating": 95,
         "text": "",
         "scores": {
           "plot": 0,
@@ -62,12 +65,16 @@
           "world": 0
         }
       },
-      "moods": [],
+      "moods": [
+        "Dark",
+        "Tense",
+        "Adventurous"
+      ],
       "tropes": [],
       "contentWarnings": [],
       "spice": 0,
       "tears": 0,
-      "publisher": "",
+      "publisher": "Shueisha",
       "currency": "MYR",
       "price": 0,
       "favorite": false,
