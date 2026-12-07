@@ -10100,7 +10100,7 @@
       "audioMinutes": 0,
       "narrator": "",
       "unit": "Pages",
-      "currentPage": 71,
+      "currentPage": 35,
       "cover": {
         "color": "#7C6F64",
         "style": "stripes",
@@ -10164,6 +10164,12 @@
           "id": "om9ugnd31lly",
           "date": "2026-12-07",
           "pages": 37
+        },
+        {
+          "id": "0eso8o59emc4",
+          "date": "2026-12-07",
+          "pages": 0,
+          "minutes": 10
         }
       ],
       "characters": [],
