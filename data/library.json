@@ -10100,7 +10100,7 @@
       "audioMinutes": 0,
       "narrator": "",
       "unit": "Pages",
-      "currentPage": 34,
+      "currentPage": 71,
       "cover": {
         "color": "#7C6F64",
         "style": "stripes",
@@ -10159,7 +10159,13 @@
       "favorite": false,
       "quotes": [],
       "notes": [],
-      "readingLog": [],
+      "readingLog": [
+        {
+          "id": "om9ugnd31lly",
+          "date": "2026-12-07",
+          "pages": 37
+        }
+      ],
       "characters": [],
       "relations": [],
       "vocab": [],
@@ -16780,7 +16786,8 @@
   ],
   "readDays": [
     "2026-11-23",
-    "2026-11-22"
+    "2026-11-22",
+    "2026-12-07"
   ],
   "pausedDays": [],
   "planned": [],
