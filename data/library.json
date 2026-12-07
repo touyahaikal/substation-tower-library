@@ -10138,7 +10138,7 @@
       "seriesNumber": 0,
       "seriesTotal": 0,
       "review": {
-        "rating": 89,
+        "rating": 55,
         "text": "",
         "scores": {
           "plot": 0,
@@ -16793,7 +16793,7 @@
     "spacing": "roomy",
     "textSize": "normal",
     "shelfDecor": "off",
-    "mode": "dark",
+    "mode": "light",
     "goalBooks": 24,
     "goalPages": 8000,
     "primaryCurrency": "MYR",
